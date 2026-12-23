@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+
+{% block title %}Profile — Spendly{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/profile.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<div class="profile-page">
+
+    <section class="profile-user-card" aria-labelledby="profile-name">
+        <div class="profile-avatar" aria-hidden="true">{{ user.initials }}</div>
+        <div class="profile-user-info">
+            <p class="profile-eyebrow">Account overview</p>
+            <h1 class="profile-name" id="profile-name">{{ user.name }}</h1>
+            <div class="profile-meta">
+                <span class="profile-meta-item">
+                    <i data-lucide="mail" aria-hidden="true"></i>
+                    {{ user.email }}
+                </span>
+                <span class="profile-meta-item">
+                    <i data-lucide="calendar" aria-hidden="true"></i>
+                    Member since {{ user.member_since }}
+                </span>
+            </div>
+        </div>
+    </section>
+
+    <section class="profile-stats" aria-label="Spending summary">
+        <article class="stat-card">
+            <span class="stat-icon" aria-hidden="true">
+                <i data-lucide="wallet"></i>
+            </span>
+            <p class="stat-label">Total spent</p>
+            <p class="stat-value">₹{{ "{:,.2f}".format(stats.total_spent) }}</p>
+            <p class="stat-hint">Across all recorded expenses</p>
+        </article>
+
+        <article class="stat-card">
+            <span class="stat-icon stat-icon--gold" aria-hidden="true">
+                <i data-lucide="receipt"></i>
+            </span>
+            <p class="stat-label">Transactions</p>
+            <p class="stat-value">{{ stats.transaction_count }}</p>
+            <p class="stat-hint">Expenses logged in total</p>
+        </article>
+
+        <article class="stat-card">
+            <span class="stat-icon stat-icon--neutral" aria-hidden="true">
+                <i data-lucide="tag"></i>
+            </span>
+            <p class="stat-label">Top category</p>
+            <p class="stat-value">{{ stats.top_category }}</p>
+            <p class="stat-hint">Highest spending category</p>
+        </article>
+    </section>
+
+    <div class="profile-grid">
+
+        <section class="profile-card" aria-labelledby="transactions-heading">
+            <div class="profile-card-header">
+                <span class="profile-card-icon" aria-hidden="true">
+                    <i data-lucide="history"></i>
+                </span>
+                <div>
+                    <h2 class="profile-card-title" id="transactions-heading">Transaction history</h2>
+                    <p class="profile-card-subtitle">Your recent expenses, newest first</p>
+                </div>
+            </div>
+
+            {% if transactions %}
+            <div class="table-scroll">
+                <table class="tx-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Date</th>
+                            <th scope="col">Description</th>
+                            <th scope="col">Category</th>
+                            <th scope="col" class="tx-amount">Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for tx in transactions %}
+                        <tr>
+                            <td class="tx-date">{{ tx.date }}</td>
+                            <td class="tx-description">{{ tx.description or "—" }}</td>
+                            <td>
+                                <span class="category-badge category-badge--{{ tx.category|lower }}">{{ tx.category }}</span>
+                            </td>
+                            <td class="tx-amount">₹{{ "{:,.2f}".format(tx.amount) }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="profile-empty">No transactions yet.</p>
+            {% endif %}
+        </section>
+
+        <section class="profile-card" aria-labelledby="categories-heading">
+            <div class="profile-card-header">
+                <span class="profile-card-icon" aria-hidden="true">
+                    <i data-lucide="pie-chart"></i>
+                </span>
+                <div>
+                    <h2 class="profile-card-title" id="categories-heading">Category breakdown</h2>
+                    <p class="profile-card-subtitle">Share of total spending</p>
+                </div>
+            </div>
+
+            {% if categories %}
+            <ul class="category-list">
+                {% for category in categories %}
+                <li class="category-row">
+                    <div class="category-row-header">
+                        <span class="category-name">{{ category.category }}</span>
+                        <span class="category-value">₹{{ "{:,.2f}".format(category.amount) }}</span>
+                    </div>
+                    <div class="category-progress-wrap">
+                        <progress class="category-progress{% if loop.first %} category-progress--top{% endif %}"
+                                  max="100" value="{{ category.share }}"
+                                  aria-label="{{ category.category }} share of spending">
+                            {{ category.share }}%
+                        </progress>
+                        <span class="category-share">{{ category.share }}%</span>
+                    </div>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <p class="profile-empty">No spending categories yet.</p>
+            {% endif %}
+        </section>
+
+    </div>
+
+</div>
+
+{% endblock %}
